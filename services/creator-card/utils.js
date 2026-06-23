@@ -124,24 +124,34 @@ function stripMongoIds(value) {
   return value;
 }
 
+function toPlainCard(card) {
+  if (card && typeof card.toObject === 'function') {
+    return card.toObject();
+  }
+
+  return card;
+}
+
 function serializeCreatorCard(card, options = {}) {
+  const plainCard = toPlainCard(card);
+
   const response = {
-    id: card._id,
-    title: card.title,
-    description: card.description,
-    slug: card.slug,
-    creator_reference: card.creator_reference,
-    links: stripMongoIds(card.links),
-    service_rates: stripMongoIds(card.service_rates),
-    status: card.status,
-    access_type: card.access_type,
-    created: card.created,
-    updated: card.updated,
-    deleted: card.deleted,
+    id: plainCard._id,
+    title: plainCard.title,
+    description: plainCard.description,
+    slug: plainCard.slug,
+    creator_reference: plainCard.creator_reference,
+    links: stripMongoIds(plainCard.links),
+    service_rates: stripMongoIds(plainCard.service_rates),
+    status: plainCard.status,
+    access_type: plainCard.access_type,
+    created: plainCard.created,
+    updated: plainCard.updated,
+    deleted: plainCard.deleted,
   };
 
   if (options.includeAccessCode) {
-    response.access_code = card.access_code || null;
+    response.access_code = plainCard.access_code || null;
   }
 
   Object.keys(response).forEach((key) => {
