@@ -106,6 +106,24 @@ function assertCreatorCardBusinessRules(data) {
   assertServiceRates(data.service_rates);
 }
 
+function stripMongoIds(value) {
+  if (Array.isArray(value)) {
+    return value.map(stripMongoIds);
+  }
+
+  if (value && typeof value === 'object') {
+    const cleanValue = {};
+    Object.keys(value).forEach((key) => {
+      if (key !== '_id') {
+        cleanValue[key] = stripMongoIds(value[key]);
+      }
+    });
+    return cleanValue;
+  }
+
+  return value;
+}
+
 function serializeCreatorCard(card, options = {}) {
   const response = {
     id: card._id,
@@ -113,8 +131,8 @@ function serializeCreatorCard(card, options = {}) {
     description: card.description,
     slug: card.slug,
     creator_reference: card.creator_reference,
-    links: card.links,
-    service_rates: card.service_rates,
+    links: stripMongoIds(card.links),
+    service_rates: stripMongoIds(card.service_rates),
     status: card.status,
     access_type: card.access_type,
     created: card.created,
