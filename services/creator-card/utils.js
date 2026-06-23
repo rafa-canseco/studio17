@@ -107,6 +107,10 @@ function assertCreatorCardBusinessRules(data) {
 }
 
 function stripMongoIds(value) {
+  if (value && typeof value.toObject === 'function') {
+    return stripMongoIds(value.toObject());
+  }
+
   if (Array.isArray(value)) {
     return value.map(stripMongoIds);
   }
